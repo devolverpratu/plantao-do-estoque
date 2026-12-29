@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d9232b">
+<title>Registrar — Validade em Dia</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="registrar.css">
+</head>
+<body>
+<header>
+  <h1>Registrar</h1>
+  <p>Validade em Dia, Loja 01</p>
+</header>
+
+<main>
+  <p id="problema" class="aviso urgente" role="alert" hidden></p>
+
+  <section class="leitor" aria-label="Código de barras">
+    <video id="video" playsinline muted hidden></video>
+    <button type="button" id="ler">Aponte para o código<span>Toque para abrir a câmera</span></button>
+    <label for="codigo">ou digite os números do código</label>
+    <input id="codigo" inputmode="numeric" autocomplete="off">
+    <p id="r-codigo" class="dica" aria-live="polite"></p>
+  </section>
+
+  <section id="conhecido" class="cartao produto" hidden>
+    <strong id="p-nome"></strong>
+    <span id="p-setor"></span>
+  </section>
+
+  <section id="novo" class="cartao">
+    <label for="nome">Produto</label>
+    <input id="nome" list="produtos" autocomplete="off" placeholder="Ex.: Iogurte natural 170g">
+    <datalist id="produtos"></datalist>
+    <label for="setor">Setor</label>
+    <select id="setor">
+      <option>Frios</option><option>Laticínios</option><option>Mercearia</option><option>Padaria</option>
+      <option>Açougue</option><option>Congelados</option><option>Bebidas</option><option>Hortifrúti</option><option>Outros</option>
+    </select>
+  </section>
+
+  <button type="button" id="ouvir" class="secundario">Falar validade e quantidade</button>
+  <p id="r-voz" class="dica" aria-live="polite"></p>
+
+  <section class="cartao">
+    <label for="validade">Validade</label>
+    <input id="validade" type="date">
+    <p id="alerta" class="aviso" aria-live="polite" hidden></p>
+  </section>
+
+  <section class="cartao">
+    <label for="quantidade">Quantidade</label>
+    <div class="contador">
+      <button type="button" id="menos" aria-label="Uma unidade a menos">−</button>
+      <input id="quantidade" inputmode="numeric" autocomplete="off" placeholder="0">
+      <button type="button" id="mais" aria-label="Uma unidade a mais">+</button>
+    </div>
+    <p id="por-extenso" class="dica"></p>
+  </section>
+
+  <details class="cartao">
+    <summary>Lote e foto da etiqueta (se quiser)</summary>
+    <label for="lote">Lote</label>
+    <input id="lote" autocomplete="off">
+    <label for="foto">Foto da etiqueta</label>
+    <input id="foto" type="file" accept="image/*" capture="environment">
+    <img id="previa" alt="Foto da etiqueta escolhida" hidden>
+  </details>
+
+  <p id="resultado" role="status"></p>
+  <button type="button" id="salvar" class="principal">Salvar e ler o próximo</button>
+
+  <section id="historico" hidden>
+    <h2>Registrados neste aparelho</h2>
+    <ul id="lista"></ul>
+    <button type="button" id="exportar" class="secundario">Baixar planilha</button>
+  </section>
+</main>
+
+<nav aria-label="Telas">
+  <a aria-current="page">Registrar</a>
+  <span>Hoje<small>em breve</small></span>
+  <span>Estoque<small>em breve</small></span>
+</nav>
+
+<script src="calculos.js"></script>
+<script src="voz.js"></script>
+<script src="registro.js"></script>
+<script src="registrar.js"></script>
+</body>
+</html>

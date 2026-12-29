@@ -82,7 +82,7 @@
     aborted: 'A escuta foi interrompida. Feche o microfone do teclado e outros apps que usem o microfone, toque em Falar uma vez e espere.',
     'not-allowed': 'O microfone está bloqueado. Libere a permissão deste site no navegador.',
     'service-not-allowed': 'Este navegador não liberou o reconhecimento de voz. Abra a página no Chrome.',
-    network: 'Falhou a conexão com o serviço de voz. Confira a internet.',
+    network: 'O serviço de voz não respondeu. No Opera e em alguns navegadores ele não funciona: abra no Chrome. Se já for o Chrome, confira a internet.',
     'no-speech': 'Não ouvi nada. Toque em Falar e fale mais perto do celular.',
     'audio-capture': 'Não achei o microfone. Outro app pode estar usando.',
   };

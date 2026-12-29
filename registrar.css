@@ -1,0 +1,47 @@
+/* Visual em vermelho, laranja e branco. Sem logotipo nem nome de rede. */
+:root { --marca: #d9232b; --marca-escura: #a3121a; --laranja: #ff8a1f; --vinho: #8c0f16; --fundo: #fbf7f5; --texto: #26181a; --borda: #ecdcd8; --neutro: #f1e7e4; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font: 500 16px/1.4 Nunito, "Segoe UI", system-ui, sans-serif; }
+header { background: var(--marca); color: #fff; padding: 18px 20px 24px; border-radius: 0 0 50% 50% / 0 0 22px 22px; text-align: center; }
+h1 { margin: 0; font-size: 28px; font-weight: 900; }
+header p { margin: 0; font-weight: 700; }
+h2 { font-size: 18px; font-weight: 900; margin: 28px 0 8px; }
+main { max-width: 440px; margin: 0 auto; padding: 16px 16px 96px; }
+section, details, main > p { margin: 0 0 12px; }
+.cartao { background: #fff; border: 1px solid var(--borda); border-radius: 12px; padding: 12px 14px; }
+label { display: block; font-weight: 700; font-size: 14px; margin: 6px 0 4px; }
+input, select { width: 100%; min-height: 46px; padding: 8px 10px; font: inherit; font-size: 18px; color: inherit; background: #fff; border: 1px solid var(--borda); border-radius: 8px; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--laranja); outline-offset: 2px; }
+.leitor { border: 2px dashed var(--marca); border-radius: 12px; padding: 12px 14px; text-align: center; }
+.leitor video { width: 100%; max-height: 240px; object-fit: cover; border-radius: 8px; }
+#ler { display: block; width: 100%; padding: 14px; background: none; border: 0; color: var(--marca-escura); font-size: 20px; font-weight: 900; }
+#ler span { display: block; font-size: 14px; font-weight: 500; color: var(--texto); }
+.produto strong { display: block; font-size: 20px; font-weight: 900; }
+.principal, .secundario { display: block; width: 100%; min-height: 50px; border-radius: 25px; font-weight: 900; font-size: 17px; }
+.principal { background: var(--marca); border: 2px solid var(--marca); color: #fff; }
+.secundario { background: #fff; border: 2px solid var(--marca); color: var(--marca-escura); margin-bottom: 12px; }
+#validade { font-size: 24px; font-weight: 900; }
+.contador { display: grid; grid-template-columns: 56px 1fr 56px; gap: 10px; }
+.contador button { min-height: 56px; font-size: 30px; font-weight: 900; border: 0; border-radius: 12px; background: var(--neutro); color: var(--marca-escura); }
+#quantidade { text-align: center; font-size: 28px; font-weight: 900; }
+.dica { margin: 4px 0 8px; font-size: 14px; white-space: pre-line; }
+.dica:empty, #resultado:empty { display: none; }
+.aviso { padding: 8px 10px; border-radius: 8px; font-weight: 700; margin: 8px 0 0; }
+.aviso.urgente { background: var(--vinho); color: #fff; }
+.aviso.atencao { background: var(--laranja); }
+.aviso.ok { background: var(--neutro); }
+#resultado { position: fixed; top: 8px; left: 12px; right: 12px; max-width: 416px; margin: 0 auto; z-index: 2; font-weight: 700; white-space: pre-line; background: var(--texto); color: #fff; border-radius: 12px; padding: 12px 14px; }
+summary { font-weight: 700; cursor: pointer; min-height: 28px; }
+#previa { max-width: 100%; margin-top: 8px; border-radius: 8px; }
+ul { list-style: none; padding: 0; margin: 0 0 12px; }
+li { display: flex; gap: 10px; align-items: center; justify-content: space-between; background: #fff; border: 1px solid var(--borda); border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; }
+li strong { display: block; }
+li button { flex: none; min-height: 40px; background: none; border: 0; color: var(--marca-escura); font-weight: 700; text-decoration: underline; }
+li.cancelado div { text-decoration: line-through; opacity: .6; }
+nav { position: fixed; inset: auto 0 0; display: flex; justify-content: space-around; background: #fff; border-top: 1px solid var(--borda); padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); }
+nav a, nav span { flex: 1; text-align: center; font-weight: 700; }
+nav a { color: var(--marca-escura); font-weight: 900; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 3px; }
+nav span { color: #76625f; }
+nav small { display: block; font-size: 11px; font-weight: 500; }
