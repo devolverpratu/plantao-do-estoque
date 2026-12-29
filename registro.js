@@ -87,5 +87,71 @@
     return ['produto;setor;código;lote;unidades;validade;registrado em;situação', ...linhas].join('\n');
   }
 
-  Object.assign(app, { acharPorCodigo, acharPorNome, registrar, cancelarRegistro, dataDoCampo, alertaDeValidade, lerBase, exportarCSV });
+  const CHAVE = 'plantao-registros';
+
+  // Se o que estava salvo não puder ser lido, guarda uma cópia antes de alguém gravar por cima.
+  function carregarBase(armazenamento) {
+    let texto = null;
+    try { texto = armazenamento.getItem(CHAVE); } catch (e) {
+      return { base: baseVazia(), aviso: 'Este navegador não deixa guardar dados. Nada ficará salvo.' };
+    }
+    const r = lerBase(texto);
+    if (!r.erro) return { base: r.base, aviso: '' };
+    try { armazenamento.setItem(CHAVE + '-copia', texto); } catch (e) { /* sem espaço */ }
+    return { base: r.base, aviso: 'Não consegui ler os registros salvos. Guardei uma cópia. Avise quem cuida do aplicativo.' };
+  }
+
+  function gravarBase(armazenamento, base) {
+    try { armazenamento.setItem(CHAVE, JSON.stringify(base)); return true; } catch (e) { return false; }
+  }
+
+  // "retirar": vencido ou a 5 dias. "avisar": validade curta, falar com o gerente.
+  function tipoDeTarefa(registro, hoje) {
+    const dias = registro.validade - hoje;
+    if (dias <= app.DIAS_PARA_RETIRAR) return 'retirar';
+    return dias <= app.DIAS_PARA_PROMOCAO ? 'avisar' : null;
+  }
+
+  function tarefasDeHoje(base, hoje) {
+    const produtos = new Map(base.produtos.map((p) => [p.id, p]));
+    const pendentes = [];
+    const feitas = [];
+    let semTarefa = 0;
+    for (const r of base.registros) {
+      if (r.canceladoEm !== null) continue;
+      const tipo = tipoDeTarefa(r, hoje);
+      if (!tipo) { semTarefa++; continue; }
+      const p = produtos.get(r.produtoId) || { nome: '?', setor: 'Outros' };
+      const tarefa = { id: r.id, tipo, nome: p.nome, setor: p.setor, lote: r.lote, quantidade: r.quantidade, validade: r.validade, dias: r.validade - hoje };
+      const feitaEm = r.feitas && r.feitas[tipo];
+      if (feitaEm === undefined || feitaEm === null) pendentes.push(tarefa);
+      else if (feitaEm === hoje) feitas.push(tarefa);
+    }
+    pendentes.sort((a, b) => a.dias - b.dias || a.nome.localeCompare(b.nome));
+    const grupos = [];
+    for (const tarefa of pendentes) {
+      const grupo = grupos.find((g) => g.setor === tarefa.setor);
+      if (grupo) grupo.tarefas.push(tarefa); else grupos.push({ setor: tarefa.setor, tarefas: [tarefa] });
+    }
+    return { grupos, feitas, semTarefa, total: pendentes.length };
+  }
+
+  // Marca (ou, com dia null, desmarca) a tarefa. A validade nunca muda.
+  function marcarTarefa(base, id, tipo, dia) {
+    return { produtos: base.produtos, registros: base.registros.map((r) => (r.id === id ? { ...r, feitas: { ...r.feitas, [tipo]: dia } } : r)) };
+  }
+
+  const TITULOS = { retirar: 'Tirar da venda', avisar: 'Avisar o gerente' };
+
+  function resumoDoDia(base, hoje) {
+    const { grupos, total } = tarefasDeHoje(base, hoje);
+    const linhas = [`Validades de ${app.formatarData(hoje)}: ${total} ${total === 1 ? 'pendência' : 'pendências'}.`];
+    for (const g of grupos) {
+      linhas.push('', g.setor);
+      for (const t of g.tarefas) linhas.push(`- ${TITULOS[t.tipo]}: ${t.nome}, ${app.unidades(t.quantidade)} registradas, validade ${app.formatarData(t.validade)}`);
+    }
+    return linhas.join('\n').replace(/\b1 unidade registradas/g, '1 unidade registrada');
+  }
+
+  Object.assign(app, { carregarBase, gravarBase, tarefasDeHoje, marcarTarefa, resumoDoDia, TITULOS_DE_TAREFA: TITULOS, acharPorCodigo, acharPorNome, registrar, cancelarRegistro, dataDoCampo, alertaDeValidade, lerBase, exportarCSV });
 })(window.Plantao = window.Plantao || {});

@@ -45,3 +45,15 @@ nav a, nav span { flex: 1; text-align: center; font-weight: 700; }
 nav a { color: var(--marca-escura); font-weight: 900; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 3px; }
 nav span { color: #76625f; }
 nav small { display: block; font-size: 11px; font-weight: 500; }
+
+/* Tela Hoje */
+nav a[href] { color: var(--texto); text-decoration: none; font-weight: 700; }
+li.tarefa { align-items: stretch; justify-content: flex-start; gap: 12px; padding: 10px; }
+.prazo { flex: none; width: 92px; display: flex; flex-direction: column; justify-content: center; text-align: center; border-radius: 8px; padding: 6px; }
+.prazo strong { white-space: nowrap; font-size: 20px; font-weight: 900; line-height: 1.1; }
+.prazo.urgente { background: var(--vinho); color: #fff; }
+.prazo.atencao { background: var(--laranja); }
+.tarefa .texto { flex: 1; min-width: 0; }
+.tarefa .texto span, .tarefa .texto small { display: block; }
+.tarefa .texto span { font-weight: 700; color: var(--marca-escura); }
+.tarefa .texto button { margin-top: 8px; width: 100%; min-height: 44px; border: 2px solid var(--marca); border-radius: 22px; text-decoration: none; }

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d9232b">
+<title>Hoje — Validade em Dia</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="registrar.css">
+</head>
+<body>
+<header>
+  <h1>Hoje</h1>
+  <p id="contagem">Validade em Dia, Loja 01</p>
+</header>
+
+<main>
+  <p id="problema" class="aviso urgente" role="alert" hidden></p>
+  <p id="vazio" hidden></p>
+  <div id="grupos"></div>
+  <section id="feitas" hidden>
+    <h2>Feitas hoje</h2>
+    <ul id="lista-feitas"></ul>
+  </section>
+  <p id="sem-tarefa" class="dica"></p>
+  <button type="button" id="copiar" class="secundario">Copiar resumo para o gerente</button>
+  <p id="r-copiar" class="dica" aria-live="polite"></p>
+</main>
+
+<nav aria-label="Telas">
+  <a href="registrar.html">Registrar</a>
+  <a aria-current="page">Hoje</a>
+  <span>Estoque<small>em breve</small></span>
+</nav>
+
+<script src="calculos.js"></script>
+<script src="registro.js"></script>
+<script src="hoje.js"></script>
+</body>
+</html>

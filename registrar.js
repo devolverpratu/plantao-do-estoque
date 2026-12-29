@@ -2,24 +2,17 @@
 (function (app) {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const CHAVE = 'plantao-registros';
   const hoje = () => app.diaDeHoje();
 
-  // Se o que estava salvo não puder ser lido, guarda uma cópia antes de gravar por cima.
   function carregar() {
-    let texto = null;
-    try { texto = localStorage.getItem(CHAVE); } catch (e) { avisarProblema('Este navegador não deixa guardar dados. Nada ficará salvo.'); }
-    const r = app.lerBase(texto);
-    if (r.erro) {
-      try { localStorage.setItem(CHAVE + '-copia', texto); } catch (e) { /* sem espaço */ }
-      avisarProblema('Não consegui ler os registros salvos. Guardei uma cópia. Avise quem cuida do aplicativo.');
-    }
+    let armazenamento = null;
+    try { armazenamento = window.localStorage; } catch (e) { /* bloqueado: carregarBase avisa */ }
+    const r = app.carregarBase(armazenamento);
+    if (r.aviso) avisarProblema(r.aviso);
     return r.base;
   }
 
-  function gravar(base) {
-    try { localStorage.setItem(CHAVE, JSON.stringify(base)); return true; } catch (e) { return false; }
-  }
+  const gravar = (base) => app.gravarBase(window.localStorage, base);
 
   function avisarProblema(texto) {
     $('problema').textContent = texto;
