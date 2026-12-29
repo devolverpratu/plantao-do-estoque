@@ -8,6 +8,9 @@
     dez: 10, onze: 11, doze: 12, treze: 13, quatorze: 14, catorze: 14, quinze: 15, dezesseis: 16, dezessete: 17,
     dezoito: 18, dezenove: 19, vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50, sessenta: 60, setenta: 70,
     oitenta: 80, noventa: 90, cem: 100,
+    cento: 100, duzentos: 200, duzentas: 200, trezentos: 300, trezentas: 300, quatrocentos: 400, quatrocentas: 400,
+    quinhentos: 500, quinhentas: 500, seiscentos: 600, seiscentas: 600, setecentos: 700, setecentas: 700,
+    oitocentos: 800, oitocentas: 800, novecentos: 900, novecentas: 900,
   };
   const MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
@@ -23,9 +26,10 @@
   }
 
   function simplificar(texto) {
-    let t = escreverUnidades(texto).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[,;!?]|\.(?!\d)/g, ' ');
+    let t = escreverUnidades(texto).replace(/(\d)\s*[º°]/g, '$1').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[,;!?]|\.(?!\d)/g, ' ');
     t = t.replace(/[a-z]+/g, (p) => (Object.prototype.hasOwnProperty.call(NUMEROS, p) ? String(NUMEROS[p]) : p));
     t = t.replace(/\b([2-9]0) e ([1-9])\b/g, (_, d, u) => String(Number(d) + Number(u)));
+    t = t.replace(/\b([1-9]00) e (\d{1,2})\b/g, (_, c, resto) => String(Number(c) + Number(resto)));
     t = t.replace(/\b2 mil(?: e)? (\d{1,2})\b/g, (_, n) => String(2000 + Number(n)));
     return t.replace(/\s+/g, ' ').trim();
   }
@@ -60,6 +64,7 @@
     }
 
     const quantidades = [...t.matchAll(/\b(\d+) (?:unidades?|un)\b|\bquantidade (\d+)\b/g)].map((m) => Number(m[1] || m[2]));
+    const temMilhar = /\bmil(?: e)? \d+ (?:unidades?|un)\b|\bquantidade (?:\d+ )?mil\b/.test(t); // melhor perguntar que salvar pela metade
 
     let validade = null;
     if (datas.length === 0) avisos.push('Não entendi a data. Diga, por exemplo, "15 de março".');
@@ -72,7 +77,7 @@
     }
 
     let quantidade = null;
-    if (quantidades.length === 1) quantidade = quantidades[0];
+    if (quantidades.length === 1 && !temMilhar) quantidade = quantidades[0];
     else avisos.push(quantidades.length ? 'Ouvi mais de uma quantidade. Repita só a certa.' : 'Não entendi a quantidade. Diga, por exemplo, "12 unidades".');
 
     return { validade, quantidade, avisos };
