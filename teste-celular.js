@@ -15,6 +15,7 @@
     ].join('\n');
   }
   $('frase').addEventListener('input', mostrarLeitura);
+  $('frase').addEventListener('change', () => { $('frase').value = app.escreverUnidades($('frase').value); });
 
   const Reconhecimento = window.SpeechRecognition || window.webkitSpeechRecognition;
   $('ouvir').addEventListener('click', () => {
@@ -26,7 +27,7 @@
     const ouvinte = new Reconhecimento();
     ouvinte.lang = 'pt-BR';
     ouvinte.onresult = (e) => {
-      $('frase').value = e.results[0][0].transcript;
+      $('frase').value = app.escreverUnidades(e.results[0][0].transcript);
       estado.voz = 'ouviu: "' + $('frase').value + '"';
       mostrarLeitura();
     };

@@ -11,8 +11,19 @@
   };
   const MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
+  // O celular costuma abreviar "unidades" como "U" ou "und". Escreve por extenso.
+  function escreverUnidades(texto) {
+    const abreviado = /(\d+|[A-Za-zÀ-ú]+)\s*(?:unds|und|unid|uni|un|u)(?![A-Za-zÀ-ú0-9])\.?/gi;
+    return texto.replace(abreviado, (tudo, numero) => {
+      const palavra = numero.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const valor = /^\d+$/.test(palavra) ? Number(palavra) : NUMEROS[palavra];
+      if (typeof valor !== 'number') return tudo;
+      return `${numero} ${valor === 1 ? 'unidade' : 'unidades'}`;
+    });
+  }
+
   function simplificar(texto) {
-    let t = texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[,;!?]|\.(?!\d)/g, ' ');
+    let t = escreverUnidades(texto).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[,;!?]|\.(?!\d)/g, ' ');
     t = t.replace(/[a-z]+/g, (p) => (Object.prototype.hasOwnProperty.call(NUMEROS, p) ? String(NUMEROS[p]) : p));
     t = t.replace(/\b([2-9]0) e ([1-9])\b/g, (_, d, u) => String(Number(d) + Number(u)));
     t = t.replace(/\b2 mil(?: e)? (\d{1,2})\b/g, (_, n) => String(2000 + Number(n)));
@@ -67,5 +78,5 @@
     return { validade, quantidade, avisos };
   }
 
-  app.interpretarFala = interpretarFala;
+  Object.assign(app, { interpretarFala, escreverUnidades });
 })(window.Plantao = window.Plantao || {});
