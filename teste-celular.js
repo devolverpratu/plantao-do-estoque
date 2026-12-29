@@ -18,26 +18,26 @@
   $('frase').addEventListener('change', () => { $('frase').value = app.escreverUnidades($('frase').value); });
 
   const Reconhecimento = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const alternarEscuta = Reconhecimento && app.criarEscuta(Reconhecimento,
+    (texto) => {
+      $('frase').value = app.escreverUnidades(texto);
+      estado.voz = 'ouviu: "' + $('frase').value + '"';
+      mostrarLeitura();
+    },
+    (codigo) => {
+      estado.voz = 'erro: ' + codigo;
+      $('r-voz').textContent = app.mensagemDeErroDeVoz(codigo);
+    },
+    (ouvindo) => { $('ouvir').textContent = ouvindo ? 'Ouvindo... toque para parar' : 'Falar'; });
+
   $('ouvir').addEventListener('click', () => {
-    if (!Reconhecimento) {
+    if (!alternarEscuta) {
       estado.voz = 'o navegador não tem o recurso';
       $('r-voz').textContent = 'Este navegador não ouve. Use o microfone do teclado no campo acima.';
       return;
     }
-    const ouvinte = new Reconhecimento();
-    ouvinte.lang = 'pt-BR';
-    ouvinte.onresult = (e) => {
-      $('frase').value = app.escreverUnidades(e.results[0][0].transcript);
-      estado.voz = 'ouviu: "' + $('frase').value + '"';
-      mostrarLeitura();
-    };
-    ouvinte.onerror = (e) => {
-      estado.voz = 'erro: ' + e.error;
-      $('r-voz').textContent = 'Não funcionou (' + e.error + '). Confira a permissão do microfone e a internet.';
-    };
-    ouvinte.onend = () => { $('ouvir').textContent = 'Falar'; };
-    $('ouvir').textContent = 'Ouvindo...';
-    ouvinte.start();
+    $('r-voz').textContent = '';
+    alternarEscuta();
   });
 
   const podeLerCodigo = 'BarcodeDetector' in window;

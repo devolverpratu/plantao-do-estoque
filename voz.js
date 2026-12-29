@@ -78,5 +78,32 @@
     return { validade, quantidade, avisos };
   }
 
-  Object.assign(app, { interpretarFala, escreverUnidades });
+  const ERROS_DE_VOZ = {
+    aborted: 'A escuta foi interrompida. Feche o microfone do teclado e outros apps que usem o microfone, toque em Falar uma vez e espere.',
+    'not-allowed': 'O microfone está bloqueado. Libere a permissão deste site no navegador.',
+    'service-not-allowed': 'Este navegador não liberou o reconhecimento de voz. Abra a página no Chrome.',
+    network: 'Falhou a conexão com o serviço de voz. Confira a internet.',
+    'no-speech': 'Não ouvi nada. Toque em Falar e fale mais perto do celular.',
+    'audio-capture': 'Não achei o microfone. Outro app pode estar usando.',
+  };
+  const mensagemDeErroDeVoz = (codigo) => `${ERROS_DE_VOZ[codigo] || 'A voz não funcionou.'} (código: ${codigo})`;
+
+  // Só uma escuta por vez: abrir outra cancela a anterior com o erro "aborted".
+  function criarEscuta(Reconhecimento, aoOuvir, aoErrar, aoMudar) {
+    let atual = null;
+    return function alternar() {
+      if (atual) { atual.stop(); return; }
+      const ouvinte = new Reconhecimento();
+      const terminar = () => { atual = null; aoMudar(false); };
+      ouvinte.lang = 'pt-BR';
+      ouvinte.onresult = (e) => aoOuvir(e.results[0][0].transcript);
+      ouvinte.onerror = (e) => aoErrar(e.error);
+      ouvinte.onend = terminar;
+      atual = ouvinte;
+      aoMudar(true);
+      try { ouvinte.start(); } catch (erro) { terminar(); aoErrar(erro.name); }
+    };
+  }
+
+  Object.assign(app, { interpretarFala, escreverUnidades, criarEscuta, mensagemDeErroDeVoz });
 })(window.Plantao = window.Plantao || {});
