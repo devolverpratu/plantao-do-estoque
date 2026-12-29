@@ -122,12 +122,13 @@
   }
 
   async function abrirCamera() {
-    if (!('BarcodeDetector' in window) || !navigator.mediaDevices) {
+    const ler = navigator.mediaDevices && app.criarLeitor(window);
+    if (!ler) {
       $('r-codigo').textContent = 'Este aparelho não lê o código pela câmera. Digite os números ou o nome do produto.';
       return;
     }
     try {
-      const fluxo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      const fluxo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } });
       camera = fluxo;
       $('video').srcObject = fluxo;
       $('video').hidden = false;
@@ -135,11 +136,10 @@
       $('ler').firstChild.textContent = 'Fechar a câmera';
       $('ler').querySelector('span').textContent = 'Lendo...';
       $('r-codigo').textContent = '';
-      const leitor = new window.BarcodeDetector();
       while (camera === fluxo) {
-        const achados = await leitor.detect($('video'));
-        if (achados.length && camera === fluxo) {
-          $('codigo').value = achados[0].rawValue;
+        const codigo = await ler($('video'));
+        if (codigo && camera === fluxo) {
+          $('codigo').value = codigo;
           usouCamera = true;
           fecharCamera();
           mostrarProduto();

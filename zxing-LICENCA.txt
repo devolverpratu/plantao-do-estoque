@@ -1,0 +1,3 @@
+zxing.min.js é o pacote @zxing/library, versão 0.23.0, sem alterações.
+Projeto: https://github.com/zxing-js/library
+Licença: Apache License 2.0 — https://www.apache.org/licenses/LICENSE-2.0
