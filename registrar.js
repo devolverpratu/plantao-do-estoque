@@ -74,6 +74,7 @@
     const n = Math.max(0, Math.min(99999, (lerQuantidade() || 0) + passo));
     $('quantidade').value = n || '';
     mostrarQuantidade();
+    guardarRascunho();
   }
   $('menos').addEventListener('click', () => somar(-1));
   $('mais').addEventListener('click', () => somar(1));
@@ -88,6 +89,7 @@
       if (r.quantidade !== null) $('quantidade').value = r.quantidade;
       mostrarAlerta();
       mostrarQuantidade();
+      guardarRascunho();
       $('r-voz').textContent = ['Ouvi: "' + app.escreverUnidades(texto) + '"', ...r.avisos, 'Confira antes de salvar.'].join('\n');
     },
     (codigo) => { $('r-voz').textContent = app.mensagemDeErroDeVoz(codigo); },
@@ -136,6 +138,7 @@
           usouCamera = true;
           fecharCamera();
           mostrarProduto();
+          guardarRascunho();
           $('r-codigo').textContent = app.acharPorCodigo(base, $('codigo').value) ? 'Código lido.' : 'Código novo: escreva o nome do produto.';
         } else await new Promise((seguir) => setTimeout(seguir, 250));
       }
@@ -192,6 +195,7 @@
     mostrarProduto();
     mostrarAlerta();
     mostrarQuantidade();
+    guardarRascunho();
   }
 
   $('salvar').addEventListener('click', async () => {
@@ -203,6 +207,7 @@
     if (r.erros.length) { $('resultado').textContent = r.erros.join('\n'); return; }
     if (!gravar(r.base)) { $('resultado').textContent = 'NÃO SALVOU: o aparelho não deixou guardar. Anote este produto.'; return; }
     base = r.base;
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 
     const arquivo = $('foto').files[0];
     const produto = base.produtos.find((p) => p.id === r.registro.produtoId);
@@ -226,6 +231,21 @@
   // A mensagem fica no topo até a pessoa começar o próximo registro.
   for (const evento of ['input', 'pointerdown']) {
     document.querySelector('main').addEventListener(evento, (e) => { if (e.target !== $('salvar')) $('resultado').textContent = ''; });
+  }
+
+  // --- Rascunho: atualizar a página não apaga o que está sendo preenchido ---
+  const CAMPOS = ['codigo', 'nome', 'setor', 'validade', 'quantidade', 'lote'];
+  const guardarRascunho = () => app.guardarRascunho(window.localStorage, Object.fromEntries(CAMPOS.map((c) => [c, $(c).value])));
+  for (const evento of ['input', 'change']) document.querySelector('main').addEventListener(evento, guardarRascunho);
+  window.addEventListener('pagehide', guardarRascunho);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) guardarRascunho(); });
+
+  const rascunho = app.carregarRascunho(window.localStorage);
+  if (rascunho) {
+    for (const c of CAMPOS) $(c).value = rascunho[c] || '';
+    mostrarAlerta();
+    mostrarQuantidade();
+    $('resultado').textContent = 'Recuperei o que você estava preenchendo. Ainda não está salvo.';
   }
 
   mostrarProduto();

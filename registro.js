@@ -153,5 +153,20 @@
     return linhas.join('\n').replace(/\b1 unidade registradas/g, '1 unidade registrada');
   }
 
-  Object.assign(app, { carregarBase, gravarBase, tarefasDeHoje, marcarTarefa, resumoDoDia, TITULOS_DE_TAREFA: TITULOS, acharPorCodigo, acharPorNome, registrar, cancelarRegistro, dataDoCampo, alertaDeValidade, lerBase, exportarCSV });
+  // Rascunho: o que foi preenchido e ainda não foi salvo. Some só depois de salvar.
+  const CHAVE_RASCUNHO = 'plantao-rascunho';
+
+  function guardarRascunho(armazenamento, campos) {
+    const preenchido = ['codigo', 'nome', 'validade', 'quantidade', 'lote'].some((c) => campos[c]);
+    try {
+      if (preenchido) armazenamento.setItem(CHAVE_RASCUNHO, JSON.stringify(campos));
+      else armazenamento.removeItem(CHAVE_RASCUNHO);
+    } catch (e) { /* sem armazenamento: o registro continua funcionando */ }
+  }
+
+  function carregarRascunho(armazenamento) {
+    try { return JSON.parse(armazenamento.getItem(CHAVE_RASCUNHO)); } catch (e) { return null; }
+  }
+
+  Object.assign(app, { guardarRascunho, carregarRascunho, carregarBase, gravarBase, tarefasDeHoje, marcarTarefa, resumoDoDia, TITULOS_DE_TAREFA: TITULOS, acharPorCodigo, acharPorNome, registrar, cancelarRegistro, dataDoCampo, alertaDeValidade, lerBase, exportarCSV });
 })(window.Plantao = window.Plantao || {});
