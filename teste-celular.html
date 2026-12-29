@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Teste do celular</title>
+<style>
+  body { font: 18px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 34rem; padding: 16px; color: #1c1c1c; background: #fff; }
+  h1 { font-size: 1.5rem; } h2 { font-size: 1.15rem; margin-top: 32px; }
+  button, .botao { display: block; box-sizing: border-box; width: 100%; margin: 8px 0; padding: 14px; font: inherit; font-weight: 600; text-align: center; color: #fff; background: #174a34; border: 0; border-radius: 6px; }
+  .botao input { position: absolute; opacity: 0; width: 1px; }
+  .botao:focus-within, button:focus-visible { outline: 3px solid #e0a800; }
+  textarea { box-sizing: border-box; width: 100%; font: inherit; }
+  output { display: block; white-space: pre-line; padding: 8px 0; }
+  img, video { max-width: 100%; }
+</style>
+</head>
+<body>
+<h1>Teste do celular</h1>
+<p>Nada é salvo pela página. No teste de voz, o navegador pode enviar o áudio ao Google.</p>
+
+<h2>1. Voz</h2>
+<p>Diga: "validade 15 de março, 12 unidades".</p>
+<button id="ouvir" type="button">Falar</button>
+<label for="frase">O que foi entendido (ou dite pelo microfone do teclado):</label>
+<textarea id="frase" rows="3"></textarea>
+<output id="r-voz"></output>
+
+<h2>2. Foto da etiqueta</h2>
+<label class="botao">Tirar foto<input id="foto" type="file" accept="image/*" capture="environment"></label>
+<img id="previa" alt="Foto tirada" hidden>
+<output id="r-foto"></output>
+
+<h2>3. Código de barras</h2>
+<button id="ler" type="button">Abrir a câmera</button>
+<video id="video" playsinline muted hidden></video>
+<output id="r-codigo"></output>
+
+<h2>Resultado</h2>
+<button id="copiar" type="button">Copiar resultado</button>
+<output id="r-final"></output>
+
+<script src="calculos.js"></script>
+<script src="voz.js"></script>
+<script src="teste-celular.js"></script>
+</body>
+</html>
