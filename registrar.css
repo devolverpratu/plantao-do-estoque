@@ -57,3 +57,8 @@ li.tarefa { align-items: stretch; justify-content: flex-start; gap: 12px; paddin
 .tarefa .texto span, .tarefa .texto small { display: block; }
 .tarefa .texto span { font-weight: 700; color: var(--marca-escura); }
 .tarefa .texto button { margin-top: 8px; width: 100%; min-height: 44px; border: 2px solid var(--marca); border-radius: 22px; text-decoration: none; }
+
+.conta { display: inline-block; margin-top: 6px; color: #fff; font-weight: 700; font-size: 14px; }
+a.botao { line-height: 46px; text-align: center; text-decoration: none; margin-bottom: 12px; }
+#nuvem { text-align: center; }
+[hidden] { display: none !important; }

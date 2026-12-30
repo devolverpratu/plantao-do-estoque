@@ -184,6 +184,7 @@
     const nova = app.cancelarRegistro(carregar(), registro.id, hoje());
     if (!gravar(nova)) { avisarProblema('Não consegui salvar o cancelamento.'); return; }
     base = nova;
+    window.dispatchEvent(new Event('plantao-gravou'));
     listar();
   }
 
@@ -198,15 +199,18 @@
     guardarRascunho();
   }
 
+  const avisarNuvem = () => window.dispatchEvent(new Event('plantao-gravou'));
+
   $('salvar').addEventListener('click', async () => {
     const id = 'r-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const r = app.registrar(carregar(), {
       codigo: $('codigo').value, nome: $('nome').value, setor: $('setor').value, lote: $('lote').value,
-      validade: app.dataDoCampo($('validade').value, hoje()), quantidade: lerQuantidade(),
+      validade: app.dataDoCampo($('validade').value, hoje()), quantidade: lerQuantidade(), loja: app.LOJA,
     }, hoje(), id);
     if (r.erros.length) { $('resultado').textContent = r.erros.join('\n'); return; }
     if (!gravar(r.base)) { $('resultado').textContent = 'NÃO SALVOU: o aparelho não deixou guardar. Anote este produto.'; return; }
     base = r.base;
+    avisarNuvem();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 
     const arquivo = $('foto').files[0];
@@ -247,6 +251,9 @@
     mostrarQuantidade();
     $('resultado').textContent = 'Recuperei o que você estava preenchendo. Ainda não está salvo.';
   }
+
+  // Chegou coisa nova do banco.
+  window.addEventListener('plantao-mudou', () => { base = carregar(); mostrarProduto(); listar(); });
 
   mostrarProduto();
   listar();

@@ -12,9 +12,11 @@
 <header>
   <h1>Registrar</h1>
   <p>Validade em Dia, Loja 01</p>
+  <a href="entrar.html" class="conta">Conta</a>
 </header>
 
 <main>
+  <p id="nuvem" class="dica" aria-live="polite"></p>
   <p id="problema" class="aviso urgente" role="alert" hidden></p>
 
   <section class="leitor" aria-label="Código de barras">
@@ -73,7 +75,7 @@
   <button type="button" id="salvar" class="principal">Salvar e ler o próximo</button>
 
   <section id="historico" hidden>
-    <h2>Registrados neste aparelho</h2>
+    <h2>Últimos registros</h2>
     <ul id="lista"></ul>
     <button type="button" id="exportar" class="secundario">Baixar planilha</button>
   </section>
@@ -88,8 +90,14 @@
 <script src="calculos.js"></script>
 <script src="voz.js"></script>
 <script src="registro.js"></script>
+<script src="sincronia.js"></script>
 <script src="zxing.min.js"></script>
 <script src="leitor.js"></script>
 <script src="registrar.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="nuvem.js"></script>
 </body>
 </html>

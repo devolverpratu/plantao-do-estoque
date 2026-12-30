@@ -38,6 +38,7 @@
       id, produtoId: produto.id, validade: dados.validade, quantidade: dados.quantidade,
       lote: (dados.lote || '').trim(), registradoEm: hoje, canceladoEm: null,
     };
+    if (dados.loja) registro.loja = dados.loja;
     return { base: { produtos, registros: [...base.registros, registro] }, registro, erros: [] };
   }
 
@@ -137,8 +138,8 @@
   }
 
   // Marca (ou, com dia null, desmarca) a tarefa. A validade nunca muda.
-  function marcarTarefa(base, id, tipo, dia) {
-    return { produtos: base.produtos, registros: base.registros.map((r) => (r.id === id ? { ...r, feitas: { ...r.feitas, [tipo]: dia } } : r)) };
+  function marcarTarefa(base, id, tipo, dia, agora) {
+    return { produtos: base.produtos, registros: base.registros.map((r) => (r.id === id ? { ...r, feitas: { ...r.feitas, [tipo]: dia }, ...(agora ? { mudadoEm: agora } : {}) } : r)) };
   }
 
   const TITULOS = { retirar: 'Tirar da venda', avisar: 'Avisar o gerente' };

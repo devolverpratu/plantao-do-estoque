@@ -23,11 +23,12 @@
   }
 
   function marcar(tarefa, dia) {
-    const base = app.marcarTarefa(carregar(), tarefa.id, tarefa.tipo, dia);
+    const base = app.marcarTarefa(carregar(), tarefa.id, tarefa.tipo, dia, Date.now());
     if (!app.gravarBase(window.localStorage, base)) {
       $('problema').textContent = 'Não consegui salvar. A tarefa continua pendente.';
       $('problema').hidden = false;
     }
+    window.dispatchEvent(new Event('plantao-gravou'));
     mostrar();
   }
 
@@ -101,5 +102,6 @@
   });
 
   window.addEventListener('pageshow', mostrar);
+  window.addEventListener('plantao-mudou', mostrar);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) mostrar(); });
 })(window.Plantao);

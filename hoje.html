@@ -12,9 +12,11 @@
 <header>
   <h1>Hoje</h1>
   <p id="contagem">Validade em Dia, Loja 01</p>
+  <a href="entrar.html" class="conta">Conta</a>
 </header>
 
 <main>
+  <p id="nuvem" class="dica" aria-live="polite"></p>
   <p id="problema" class="aviso urgente" role="alert" hidden></p>
   <p id="vazio" hidden></p>
   <div id="grupos"></div>
@@ -35,6 +37,12 @@
 
 <script src="calculos.js"></script>
 <script src="registro.js"></script>
+<script src="sincronia.js"></script>
 <script src="hoje.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="nuvem.js"></script>
 </body>
 </html>
