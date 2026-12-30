@@ -5,11 +5,24 @@
   const LOJA = 'loja01';
   const COLECOES = ['produtos', 'registros'];
 
+  // Documento do banco fora do formato é ignorado: não entra no aparelho nem é sobrescrito.
+  const texto = (v) => typeof v === 'string';
+  const inteiro = Number.isInteger;
+  const objeto = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+  const VALIDO = {
+    produtos: (d) => texto(d.nome) && d.nome.trim() !== '' && texto(d.setor) && texto(d.codigo),
+    registros: (d) => texto(d.produtoId) && inteiro(d.validade) && inteiro(d.quantidade) && d.quantidade > 0
+      && texto(d.lote) && inteiro(d.registradoEm) && (d.canceladoEm === null || inteiro(d.canceladoEm)) && d.loja === LOJA
+      && (d.mudadoEm === undefined || inteiro(d.mudadoEm))
+      && (d.feitas === undefined || (objeto(d.feitas) && Object.values(d.feitas).every((v) => v === null || inteiro(v)))),
+  };
+  const valido = (colecao, id, d) => objeto(d) && d.id === id && VALIDO[colecao](d);
+
   // Cancelamento nunca volta atrás. Em "já tirei/já avisei", vale a mudança mais nova.
   function juntarRegistro(aqui, banco) {
     const bancoEhMaisNovo = (banco.mudadoEm || 0) > (aqui.mudadoEm || 0);
     const [velho, novo] = bancoEhMaisNovo ? [aqui, banco] : [banco, aqui];
-    const junto = { ...aqui, canceladoEm: aqui.canceladoEm === null ? banco.canceladoEm : aqui.canceladoEm };
+    const junto = { ...aqui, canceladoEm: banco.canceladoEm === null ? aqui.canceladoEm : banco.canceladoEm };
     if (aqui.feitas || banco.feitas) junto.feitas = { ...velho.feitas, ...novo.feitas };
     if (novo.mudadoEm) junto.mudadoEm = novo.mudadoEm;
     if (banco.loja) junto.loja = banco.loja;
@@ -19,7 +32,7 @@
   const assinaturaRegistro = (r) => JSON.stringify([r.canceladoEm, r.mudadoEm || 0,
     (r.feitas && r.feitas.retirar) || null, (r.feitas && r.feitas.avisar) || null]);
 
-  const juntarProduto = (aqui, banco) => ({ ...banco, ...aqui, codigo: aqui.codigo || banco.codigo });
+  const juntarProduto = (aqui, banco) => ({ ...aqui, ...banco, codigo: banco.codigo || aqui.codigo });
 
   // nuvem = { produtos: {id: doc}, registros: {id: doc} }, só com o que o servidor confirmou.
   function sincronizar(base, nuvem) {
@@ -31,11 +44,13 @@
       const lista = base[colecao].map((aqui) => {
         vistos.add(aqui.id);
         const banco = nuvem[colecao][aqui.id];
-        const junto = banco ? juntar(aqui, banco) : aqui;
-        if (banco ? diferente(junto, banco) : precisaIr(aqui)) enviar.push({ colecao, id: aqui.id, dados: junto });
+        const existe = banco !== undefined;
+        if (existe && !valido(colecao, aqui.id, banco)) return aqui;
+        const junto = existe ? juntar(aqui, banco) : aqui;
+        if (existe ? diferente(junto, banco) : precisaIr(aqui)) enviar.push({ colecao, id: aqui.id, dados: junto });
         return junto;
       });
-      for (const [id, doc] of Object.entries(nuvem[colecao])) if (!vistos.has(id)) lista.push(doc);
+      for (const [id, doc] of Object.entries(nuvem[colecao])) if (!vistos.has(id) && valido(colecao, id, doc)) lista.push(doc);
       return lista;
     }
 
@@ -73,7 +88,7 @@
   }
 
   function mensagemDaNuvem({ pendentes, erro }) {
-    if (erro === 'permission-denied') return 'O banco recusou. Entre de novo na sua conta.';
+    if (erro === 'permission-denied') return 'O banco recusou o envio. O que você salvou continua neste aparelho. Confira se entrou na sua conta; se continuar, avise quem cuida do aplicativo.';
     if (erro) return 'Não consegui enviar ao banco. Continua salvo neste aparelho.';
     if (!pendentes) return 'Tudo guardado no banco.';
     return `${pendentes} ${pendentes === 1 ? 'registro esperando' : 'registros esperando'} a internet para ir ao banco.`;

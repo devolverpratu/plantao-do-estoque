@@ -74,8 +74,9 @@
   }
 
   function celula(valor) {
-    const texto = String(valor).replace(/[;\r\n]+/g, ',');
-    return /^[=+\-@]/.test(texto) ? "'" + texto : texto;
+    // Sem aspas nem espaços no começo: o Excel os descarta e leria o resto como fórmula.
+    const texto = String(valor).replace(/[;\r\n]+/g, ',').replace(/\t/g, ' ').replace(/"/g, '″').trim();
+    return /^[=+\-@＝＋－＠]/.test(texto) ? "'" + texto : texto;
   }
 
   function exportarCSV(base) {

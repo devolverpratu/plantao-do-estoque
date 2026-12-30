@@ -23,7 +23,7 @@
     <video id="video" playsinline muted hidden></video>
     <button type="button" id="ler">Aponte para o código<span>Toque para abrir a câmera</span></button>
     <label for="codigo">ou digite os números do código</label>
-    <input id="codigo" inputmode="numeric" autocomplete="off">
+    <input id="codigo" maxlength="32" inputmode="numeric" autocomplete="off">
     <p id="r-codigo" class="dica" aria-live="polite"></p>
   </section>
 
@@ -34,7 +34,7 @@
 
   <section id="novo" class="cartao">
     <label for="nome">Produto</label>
-    <input id="nome" list="produtos" autocomplete="off" placeholder="Ex.: Iogurte natural 170g">
+    <input id="nome" maxlength="200" list="produtos" autocomplete="off" placeholder="Ex.: Iogurte natural 170g">
     <datalist id="produtos"></datalist>
     <label for="setor">Setor</label>
     <select id="setor">
@@ -65,7 +65,7 @@
   <details class="cartao">
     <summary>Lote e foto da etiqueta (se quiser)</summary>
     <label for="lote">Lote</label>
-    <input id="lote" autocomplete="off">
+    <input id="lote" maxlength="100" autocomplete="off">
     <label for="foto">Foto da etiqueta</label>
     <input id="foto" type="file" accept="image/*" capture="environment">
     <img id="previa" alt="Foto da etiqueta escolhida" hidden>
